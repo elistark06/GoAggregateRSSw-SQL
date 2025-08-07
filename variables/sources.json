@@ -1,0 +1,18 @@
+{
+  "sources": [
+    "https://us2.campaign-archive.com/feed?u=5005148108dfbac726f74e31e\u0026id=239e48d26e",
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCH7xyou6RXO8PKwMZ4nQ64Q",
+    "https://cloudblog.withgoogle.com/products/networking/rss/",
+    "https://techcrunch.com/tag/saas/feed/",
+    "https://news.google.com/rss/search?hl=en-US\u0026gl=US\u0026q=startups\u0026um=1\u0026ie=UTF-8\u0026ceid=US:en",
+    "https://www.cloudcomputing-news.net/feed/",
+    "https://feeds.feedburner.com/cioreview/fvHK",
+    "https://www.cloudally.com/feed/",
+    "https://www.wired.com/feed/tag/ai/latest/rss",
+    "https://www.techrepublic.com/rssfeeds/topic/cloud/",
+    "https://www.techrepublic.com/rssfeeds/topic/cloud-security/",
+    "https://www.techrepublic.com/rssfeeds/topic/google/",
+    "https://feeds.feedburner.com/WebDeveloperJuice",
+    "example.com"
+  ]
+}

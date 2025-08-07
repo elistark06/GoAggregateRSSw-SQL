@@ -1,0 +1,635 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "RSS Aggregator API",
+    "description": "A modular REST API for aggregating and managing RSS feed articles from various sources. Built with Go and Firebase.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Eli Stark"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local development server"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Welcome message",
+        "description": "Returns a welcome message for the RSS Aggregator API",
+        "responses": {
+          "200": {
+            "description": "Welcome message",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/WelcomeMessage"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/articles": {
+      "get": {
+        "summary": "Get articles with filtering and pagination",
+        "description": "Retrieves articles from the database with support for filtering, sorting, and pagination",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination (default: 1)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageParameter"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of articles per page (default: 10, max: 100)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LimitParameter"
+            }
+          },
+          {
+            "name": "filterBy",
+            "in": "query",
+            "description": "Field to filter by (title, content, source)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArticleFilterByParameter"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "description": "Keyword to search for in the specified filterBy field (case-insensitive)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/KeywordParameter"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Sort order for results (ASC or DESC, default: DESC)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OrderParameter"
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Field to sort by (default: publishedDate)",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ArticleSortByParameter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Articles retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArticlesMap"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No articles found matching criteria",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/articles/{articleId}": {
+      "get": {
+        "summary": "Get article by ID",
+        "description": "Retrieves a single article by its ID",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier for the article",
+            "schema": {
+              "$ref": "#/components/schemas/ArticleId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Article retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Article"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Article not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an article",
+        "description": "Deletes an article with the specified ID",
+        "parameters": [
+          {
+            "name": "articleId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier for the article",
+            "schema": {
+              "$ref": "#/components/schemas/ArticleId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Article deleted successfully"
+          },
+          "404": {
+            "description": "Article not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources": {
+      "get": {
+        "summary": "Get RSS feed sources",
+        "description": "Retrieves all configured RSS feed sources",
+        "responses": {
+          "200": {
+            "description": "RSS feed sources retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesList"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add RSS feed source",
+        "description": "Adds a new RSS feed source to the existing list",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "RSS feed source added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or empty source URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesList"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove RSS feed source",
+        "description": "Removes an existing RSS feed source from the list",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "RSS feed source removed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or empty source URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourcesList"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Article": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the article",
+            "example": 123
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the article",
+            "example": "Latest Tech News: AI Breakthrough"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL link to the original article",
+            "example": "https://example.com/article/123"
+          },
+          "content": {
+            "type": "string",
+            "description": "The content/description of the article",
+            "example": "A groundbreaking AI development has been announced..."
+          },
+          "publishedDate": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The published date in Unix milliseconds",
+            "example": 1672531200000
+          },
+          "receivedDate": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The date the article was received/processed in Unix milliseconds",
+            "example": 1672531300000
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "The RSS feed URL from which this article was aggregated",
+            "example": "https://techcrunch.com/tag/saas/feed/"
+          }
+        },
+        "required": ["id", "title", "link", "content", "publishedDate", "receivedDate", "source"]
+      },
+      "ArticlesMap": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Article"
+        },
+        "description": "Map of article IDs to article objects",
+        "example": {
+          "123": {
+            "id": 123,
+            "title": "Cloud Computing Trends 2025",
+            "link": "https://example.com/cloud-trends",
+            "content": "The latest trends in cloud computing...",
+            "publishedDate": 1672531200000,
+            "receivedDate": 1672531300000,
+            "source": "https://techcrunch.com/tag/saas/feed/"
+          }
+        }
+      },
+      "SourcesList": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": "Array of RSS feed URLs",
+        "example": [
+          "https://techcrunch.com/tag/saas/feed/",
+          "https://www.wired.com/feed/tag/ai/latest/rss",
+          "https://feeds.feedburner.com/WebDeveloperJuice"
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 404
+          },
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "No articles found"
+          }
+        },
+        "required": ["status", "message"]
+      },
+      "SourceRequest": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "RSS feed URL to add or remove",
+            "example": "https://example.com/feed.xml"
+          }
+        },
+        "required": ["source"]
+      },
+      "WelcomeMessage": {
+        "type": "string",
+        "description": "Welcome message for the RSS Aggregator API",
+        "example": "Welcome to the RSS Aggregator!"
+      },
+      "KeywordParameter": {
+        "type": "string",
+        "default": "cloud",
+        "description": "Keyword to search for",
+        "example": "javascript"
+      },
+      "PageParameter": {
+        "type": "integer",
+        "minimum": 1,
+        "default": 1,
+        "description": "Page number for pagination",
+        "example": 1
+      },
+      "LimitParameter": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 10,
+        "description": "Number of items per page",
+        "example": 10
+      },
+      "OrderParameter": {
+        "type": "string",
+        "enum": ["ASC", "DESC"],
+        "default": "DESC",
+        "description": "Sort order",
+        "example": "DESC"
+      },
+      "ArticleFilterByParameter": {
+        "type": "string",
+        "enum": ["title", "content", "source"],
+        "description": "Field to filter articles by",
+        "example": "title"
+      },
+      "ArticleSortByParameter": {
+        "type": "string",
+        "enum": ["title", "publishedDate", "receivedDate", "source"],
+        "default": "publishedDate",
+        "description": "Field to sort articles by",
+        "example": "publishedDate"
+      },
+      "ArticleId": {
+        "type": "integer",
+        "format": "int64",
+        "description": "Unique identifier for an article",
+        "example": 123
+      },
+      "ArticleRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title of the article",
+            "example": "Latest Tech News: AI Breakthrough"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri",
+            "description": "The URL link to the original article",
+            "example": "https://example.com/article/123"
+          },
+          "content": {
+            "type": "string",
+            "description": "The content/description of the article",
+            "example": "A groundbreaking AI development has been announced..."
+          },
+          "publishedDate": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The published date in Unix milliseconds",
+            "example": 1672531200000
+          },
+          "source": {
+            "type": "string",
+            "format": "uri",
+            "description": "The RSS feed URL from which this article was aggregated",
+            "example": "https://techcrunch.com/tag/saas/feed/"
+          }
+        },
+        "required": ["title", "link", "content", "publishedDate", "source"]
+      }
+    }
+  }
+}
